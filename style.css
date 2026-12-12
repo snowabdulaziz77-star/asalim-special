@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
 :root{--ivory:#fff8f0;--cream:#f8eee8;--pink:#f8e8e8;--rose:#dda6b1;--dusty:#a86f7b;--wine:#512d3a;--wine2:#72545a;--gold:#d8b98a;--ink:#49343a;--muted:#927d7c;--line:#e8d9d2;--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif;--shadow:0 24px 70px #512d3a18}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:88px}
 body{margin:0;background:var(--ivory);color:var(--ink);font:15px/1.8 var(--sans);-webkit-font-smoothing:antialiased}
 body.intro-active{overflow:hidden}
