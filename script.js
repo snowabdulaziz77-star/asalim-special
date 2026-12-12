@@ -313,7 +313,7 @@ const questions = [
     ]
   },
   {
-    step: '04 — MAYDA QUvonCH',
+    step: '04 — MAYDA QUVONCH',
     question: 'Qaysi kichik sovg‘a kayfiyatingni ko‘taradi?',
     hint: 'Kichik e’tibor ham katta quvonch bo‘lishi mumkin 💌',
     scene: '🎁',
