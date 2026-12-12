@@ -302,7 +302,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && audioContext.state === 'running') {
     audioContext.suspend().catch(() => {});
   } else if (!document.hidden && soundOn && audioContext.state === 'suspended') {
-    audioContext.resume().catch(() => {});
+    audioContext.resume().then(() => {
+      if (soundOn && !musicTimer) playRomanticPhrase();
+    }).catch(() => {});
   }
 });
 
