@@ -328,3 +328,27 @@ if (quizCard) {
   document.head.appendChild(style);
   window.setInterval(makePetal,1900);
 })();
+
+
+/* ASALIM — optional quiz navigation and accessibility refinements */
+(()=>{
+ const skip=document.getElementById('quizSkip');
+ const next=document.getElementById('quizNext');
+ const card=document.getElementById('romanticQuiz');
+ if(!skip||!next||!card)return;
+ skip.addEventListener('click',()=>{
+   const counter=document.getElementById('quizCounter');
+   const match=counter.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+   if(!match)return;
+   const current=Number(match[1]),total=Number(match[2]);
+   if(current<total){next.disabled=false;next.click();}
+   else {next.disabled=false;next.click();}
+ });
+ const intro=document.getElementById('intro');
+ const enter=document.getElementById('enterBtn');
+ if(intro&&enter){
+   enter.addEventListener('keydown',event=>{
+     if(event.key==='Enter'||event.key===' '){event.preventDefault();enter.click();}
+   });
+ }
+})();
