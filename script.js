@@ -202,39 +202,101 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('beforeunload', () => galleryItems.forEach(item => URL.revokeObjectURL(item.url)));
 
-/* Optional sound: only a short chime after an explicit click */
+/* Optional romantic ambient music: starts only after the visitor clicks */
 let audioContext = null;
+let musicMaster = null;
+let musicTimer = null;
 let soundOn = false;
-$('#soundToggle')?.addEventListener('click', async () => {
-  soundOn = !soundOn;
-  const button = $('#soundToggle');
-  button.setAttribute('aria-pressed', String(soundOn));
-  button.setAttribute('aria-label', soundOn ? 'Mayin tovushni o‘chirish' : 'Mayin tovushni yoqish');
-  button.innerHTML = soundOn ? '♫ <span>Tovush yoqildi</span>' : '♫ <span>Tovush</span>';
-  if (!soundOn) return;
+
+const musicChords = [
+  [261.63, 329.63, 392.00], // C
+  [220.00, 261.63, 329.63], // Am
+  [174.61, 220.00, 261.63], // F
+  [196.00, 246.94, 293.66]  // G
+];
+const musicMelody = [
+  [523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 392.00, 440.00],
+  [440.00, 523.25, 659.25, 523.25, 493.88, 440.00, 392.00, 329.63],
+  [349.23, 440.00, 523.25, 440.00, 392.00, 349.23, 293.66, 329.63],
+  [392.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63, 392.00]
+];
+
+function playMusicNote(frequency, startAt, duration, volume, type = 'sine') {
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, startAt);
+  envelope.gain.setValueAtTime(0.0001, startAt);
+  envelope.gain.exponentialRampToValueAtTime(volume, startAt + 0.12);
+  envelope.gain.setValueAtTime(volume, startAt + Math.max(0.13, duration - 0.25));
+  envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+  oscillator.connect(envelope).connect(musicMaster);
+  oscillator.start(startAt);
+  oscillator.stop(startAt + duration + 0.03);
+}
+
+function scheduleMusicPhrase() {
+  if (!soundOn || !audioContext || !musicMaster) return;
+  const start = audioContext.currentTime + 0.08;
+  const phraseLength = 8;
+  musicChords.forEach((chord, chordIndex) => {
+    const chordStart = start + chordIndex * 2;
+    chord.forEach((frequency, noteIndex) => {
+      playMusicNote(frequency, chordStart, 2.35, noteIndex === 0 ? 0.018 : 0.012, 'sine');
+    });
+    musicMelody[chordIndex].forEach((frequency, noteIndex) => {
+      playMusicNote(frequency, chordStart + noteIndex * 0.25, 0.72, 0.035, 'triangle');
+    });
+  });
+  musicTimer = window.setTimeout(scheduleMusicPhrase, phraseLength * 1000);
+}
+
+async function startAmbientMusic() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) {
-    button.innerHTML = '♫ <span>Tovush mavjud emas</span>';
-    return;
+  if (!AudioCtx) throw new Error('Web Audio API is not supported');
+  audioContext = audioContext || new AudioCtx();
+  if (audioContext.state === 'suspended') await audioContext.resume();
+  musicMaster = audioContext.createGain();
+  musicMaster.gain.setValueAtTime(0.72, audioContext.currentTime);
+  musicMaster.connect(audioContext.destination);
+  soundOn = true;
+  scheduleMusicPhrase();
+}
+
+async function stopAmbientMusic() {
+  soundOn = false;
+  if (musicTimer !== null) {
+    window.clearTimeout(musicTimer);
+    musicTimer = null;
   }
+  if (audioContext && audioContext.state !== 'closed') {
+    await audioContext.close();
+  }
+  audioContext = null;
+  musicMaster = null;
+}
+
+$('#soundToggle')?.addEventListener('click', async () => {
+  const button = $('#soundToggle');
+  button.disabled = true;
   try {
-    audioContext = audioContext || new AudioCtx();
-    if (audioContext.state === 'suspended') await audioContext.resume();
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime);
-    oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.16);
-    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.055, audioContext.currentTime + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.55);
-    oscillator.connect(gain).connect(audioContext.destination);
-    oscillator.start();
-    oscillator.stop(audioContext.currentTime + 0.58);
+    if (soundOn) {
+      await stopAmbientMusic();
+      button.innerHTML = '♫ <span>Musiqani yoqish</span>';
+      button.setAttribute('aria-label', 'Mayin musiqani yoqish');
+    } else {
+      await startAmbientMusic();
+      button.innerHTML = '♫ <span>Musiqa yangramoqda</span>';
+      button.setAttribute('aria-label', 'Mayin musiqani o‘chirish');
+    }
+    button.setAttribute('aria-pressed', String(soundOn));
   } catch (error) {
-    button.setAttribute('aria-pressed', 'false');
     soundOn = false;
-    button.innerHTML = '♫ <span>Tovush</span>';
+    button.innerHTML = '♫ <span>Musiqa ishlamadi</span>';
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Musiqani qayta yoqish');
+  } finally {
+    button.disabled = false;
   }
 });
 
