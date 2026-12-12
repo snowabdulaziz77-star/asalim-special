@@ -304,3 +304,27 @@ if (quizCard) {
   card.classList.add('opened');out.textContent=note;
  }));
 })();
+
+
+/* ASALIM — soft floating details and gentle reveal */
+(()=>{
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const symbols=['✿','♡','✧'];
+  let count=0;
+  const makePetal=()=>{
+    if(count>=12)return;
+    const p=document.createElement('span');
+    p.className='ambient-petal';
+    p.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    p.setAttribute('aria-hidden','true');
+    p.style.left=(Math.random()*100)+'vw';
+    p.style.animationDuration=(9+Math.random()*8)+'s';
+    p.style.fontSize=(12+Math.random()*13)+'px';
+    document.body.appendChild(p);count++;
+    p.addEventListener('animationend',()=>{p.remove();count--},{once:true});
+  };
+  const style=document.createElement('style');
+  style.textContent='.ambient-petal{position:fixed;z-index:2;top:-30px;color:#c88e99aa;pointer-events:none;animation:petalDrift linear forwards}@keyframes petalDrift{to{transform:translate3d(35px,110vh,0) rotate(240deg);opacity:0}}';
+  document.head.appendChild(style);
+  window.setInterval(makePetal,1900);
+})();
