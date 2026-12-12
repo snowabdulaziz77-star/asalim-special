@@ -249,7 +249,10 @@ function playRomanticPhrase() {
     });
   });
 
-  musicTimer = window.setTimeout(() => {\n    musicTimer = null;\n    playRomanticPhrase();\n  }, 4200);
+  musicTimer = window.setTimeout(() => {
+    musicTimer = null;
+    playRomanticPhrase();
+  }, 4200);
 }
 
 async function startRomanticMusic() {
