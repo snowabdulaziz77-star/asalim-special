@@ -202,112 +202,39 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('beforeunload', () => galleryItems.forEach(item => URL.revokeObjectURL(item.url)));
 
-/* Original romantic ambient piano-like melody — starts only after the visitor taps */
+/* Optional sound: only a short chime after an explicit click */
 let audioContext = null;
-let masterGain = null;
 let soundOn = false;
-let musicTimer = null;
-
-const melodyNotes = [
-  [523.25, 0.00], [659.25, 0.48], [783.99, 0.96], [659.25, 1.44],
-  [587.33, 1.92], [698.46, 2.40], [880.00, 2.88], [698.46, 3.36]
-];
-const warmChords = [
-  [261.63, 329.63, 392.00],
-  [220.00, 261.63, 329.63],
-  [174.61, 220.00, 261.63],
-  [196.00, 246.94, 293.66]
-];
-
-function playSoftNote(frequency, startAt, duration, volume, wave = 'sine') {
-  if (!audioContext || !masterGain) return;
-  const oscillator = audioContext.createOscillator();
-  const envelope = audioContext.createGain();
-  oscillator.type = wave;
-  oscillator.frequency.setValueAtTime(frequency, startAt);
-  envelope.gain.setValueAtTime(0.0001, startAt);
-  envelope.gain.exponentialRampToValueAtTime(volume, startAt + 0.12);
-  envelope.gain.setValueAtTime(volume, startAt + Math.max(0.14, duration - 0.28));
-  envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-  oscillator.connect(envelope).connect(masterGain);
-  oscillator.start(startAt);
-  oscillator.stop(startAt + duration + 0.03);
-}
-
-function playRomanticPhrase() {
-  if (!soundOn || !audioContext || audioContext.state !== 'running') return;
-  const start = audioContext.currentTime + 0.08;
-
-  melodyNotes.forEach(([frequency, offset]) => {
-    playSoftNote(frequency, start + offset, 0.62, 0.16, 'triangle');
-    playSoftNote(frequency * 2, start + offset + 0.015, 0.38, 0.025, 'sine');
-  });
-
-  warmChords.forEach((chord, index) => {
-    chord.forEach((frequency, noteIndex) => {
-      playSoftNote(frequency, start + index * 0.96, 1.12, noteIndex === 0 ? 0.075 : 0.045, 'sine');
-    });
-  });
-
-  musicTimer = window.setTimeout(() => {
-    musicTimer = null;
-    playRomanticPhrase();
-  }, 4200);
-}
-
-async function startRomanticMusic() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) throw new Error('Audio is not supported');
-  audioContext = audioContext || new AudioCtx();
-  if (audioContext.state === 'suspended') await audioContext.resume();
-  if (!masterGain) {
-    masterGain = audioContext.createGain();
-    masterGain.gain.value = 0.42;
-    masterGain.connect(audioContext.destination);
-  }
-  if (musicTimer) window.clearTimeout(musicTimer);
-  playRomanticPhrase();
-}
-
-function stopRomanticMusic() {
-  soundOn = false;
-  if (musicTimer) window.clearTimeout(musicTimer);
-  musicTimer = null;
-  if (audioContext?.state === 'running') audioContext.suspend().catch(() => {});
-}
-
 $('#soundToggle')?.addEventListener('click', async () => {
+  soundOn = !soundOn;
   const button = $('#soundToggle');
-  if (soundOn) {
-    stopRomanticMusic();
-    button.setAttribute('aria-pressed', 'false');
-    button.setAttribute('aria-label', 'Romantik musiqani yoqish');
-    button.innerHTML = '♫ <span>Musiqa</span>';
+  button.setAttribute('aria-pressed', String(soundOn));
+  button.setAttribute('aria-label', soundOn ? 'Mayin tovushni o‘chirish' : 'Mayin tovushni yoqish');
+  button.innerHTML = soundOn ? '♫ <span>Tovush yoqildi</span>' : '♫ <span>Tovush</span>';
+  if (!soundOn) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) {
+    button.innerHTML = '♫ <span>Tovush mavjud emas</span>';
     return;
   }
-
-  soundOn = true;
-  button.setAttribute('aria-pressed', 'true');
-  button.setAttribute('aria-label', 'Romantik musiqani o‘chirish');
-  button.innerHTML = '♫ <span>Musiqa yoqildi</span>';
   try {
-    await startRomanticMusic();
+    audioContext = audioContext || new AudioCtx();
+    if (audioContext.state === 'suspended') await audioContext.resume();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime);
+    oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.16);
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.055, audioContext.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.55);
+    oscillator.connect(gain).connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.58);
   } catch (error) {
-    stopRomanticMusic();
     button.setAttribute('aria-pressed', 'false');
-    button.setAttribute('aria-label', 'Musiqa mavjud emas');
-    button.innerHTML = '♫ <span>Tovush mavjud emas</span>';
-  }
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (!audioContext) return;
-  if (document.hidden && audioContext.state === 'running') {
-    audioContext.suspend().catch(() => {});
-  } else if (!document.hidden && soundOn && audioContext.state === 'suspended') {
-    audioContext.resume().then(() => {
-      if (soundOn && !musicTimer) playRomanticPhrase();
-    }).catch(() => {});
+    soundOn = false;
+    button.innerHTML = '♫ <span>Tovush</span>';
   }
 });
 
