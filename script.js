@@ -275,6 +275,27 @@ if (quizCard) {
     }
   });
 
+  const quizSkip = $('#quizSkip');
+  if (quizSkip) {
+    quizSkip.addEventListener('click', () => {
+      if (currentQuestion < romanticQuestions.length - 1) {
+        currentQuestion += 1;
+        renderQuestion();
+      } else {
+        quizStep.textContent = 'KICHKINA SAYOHAT YAKUNLANDI';
+        quizQuestion.hidden = true;
+        quizHint.hidden = true;
+        quizScene.textContent = '💗';
+        quizOptions.hidden = true;
+        quizFeedback.hidden = true;
+        quizNext.hidden = true;
+        quizFinish.hidden = false;
+        quizProgress.style.width = '100%';
+        quizCounter.textContent = '5 / 5';
+      }
+    });
+  }
+
   $('#quizRestart').addEventListener('click', () => {
     currentQuestion = 0;
     quizQuestion.hidden = false;
@@ -330,20 +351,8 @@ if (quizCard) {
 })();
 
 
-/* ASALIM — optional quiz navigation and accessibility refinements */
+/* ASALIM — accessibility refinements */
 (()=>{
- const skip=document.getElementById('quizSkip');
- const next=document.getElementById('quizNext');
- const card=document.getElementById('romanticQuiz');
- if(!skip||!next||!card)return;
- skip.addEventListener('click',()=>{
-   const counter=document.getElementById('quizCounter');
-   const match=counter.textContent.match(/(\d+)\s*\/\s*(\d+)/);
-   if(!match)return;
-   const current=Number(match[1]),total=Number(match[2]);
-   if(current<total){next.disabled=false;next.click();}
-   else {next.disabled=false;next.click();}
- });
  const intro=document.getElementById('intro');
  const enter=document.getElementById('enterBtn');
  if(intro&&enter){
