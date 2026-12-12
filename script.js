@@ -288,3 +288,19 @@ if (quizCard) {
 
   renderQuestion();
 }
+
+/* ASALIM POLISH PASS: interactive surprise notes */
+(()=>{
+ const notes=[
+ 'Sening samimiyliging oddiy lahzalarni ham chiroyli qiladi. Doim o‘zingdek bo‘lib qol. ♡',
+ 'Bugun qalbing xotirjam, kayfiyating yorug‘ va kuning yoqimli kichik quvonchlarga boy bo‘lsin. 🌷',
+ 'Orzularing, fikrlaring va tabassuming qadrlidir. O‘zingga ishonishni unutma. ✨'
+ ];
+ document.querySelectorAll('.surprise-card').forEach(card=>card.addEventListener('click',()=>{
+  const note=notes[Number(card.dataset.surprise)];
+  const out=document.getElementById('surpriseMessage');
+  if(!note||!out)return;
+  document.querySelectorAll('.surprise-card').forEach(el=>el.classList.remove('opened'));
+  card.classList.add('opened');out.textContent=note;
+ }));
+})();
