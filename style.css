@@ -159,3 +159,16 @@
 
 .quiz-option.playful-grow { transform: scale(1.07); box-shadow: 0 10px 25px #a86f7b24; }
 .quiz-option.playful-dodge { transform: translateX(8px) rotate(1deg); }
+
+/* ASALIM POLISH PASS */
+:root{scroll-behavior:smooth}
+.surprise-section{background:radial-gradient(ellipse at 50% 0%,#fffdfb 0,#f7e9e7 75%)}
+.surprise-grid{max-width:980px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.surprise-card{position:relative;min-height:220px;padding:30px 18px;border:1px solid #eadbd8;background:linear-gradient(150deg,#fffdfb,#fff5f0);color:#76575d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;box-shadow:0 14px 35px #9e737310;transition:transform .3s,box-shadow .3s,border-color .3s;cursor:pointer}
+.surprise-card:hover,.surprise-card:focus-visible{transform:translateY(-7px);border-color:#d6a1aa;box-shadow:0 22px 45px #9e737322;outline:none}
+.surprise-card.opened{background:linear-gradient(150deg,#f8e8e7,#fffaf5);border-color:#c9909b}
+.surprise-number{position:absolute;top:15px;right:17px;font-size:10px;letter-spacing:.18em;color:#bd9298}
+.surprise-icon{font-size:42px}.surprise-card strong{font-size:21px;font-weight:500}.surprise-card small{font-size:11px;color:#a58b8e}
+.surprise-message{max-width:700px;min-height:60px;margin:30px auto 0;padding:20px;text-align:center;color:#986b75;font-size:20px;line-height:1.6;background:#fffaf7;border:1px solid #efdfdc}
+@media(max-width:680px){.surprise-grid{grid-template-columns:1fr;gap:12px}.surprise-card{min-height:145px}}
+@media(prefers-reduced-motion:reduce){.surprise-card{transition:none}}
